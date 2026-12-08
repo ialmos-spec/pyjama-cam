@@ -153,12 +153,15 @@
 
   md.enumerateDevices = async function () {
     const devices = [];
-    let placeholder = false;
+    let unnamed = 0;
     for (const d of await origEnumerate()) {
-      if (d.kind === "videoinput" && !d.deviceId) {
-        // real webcam hidden until permission is granted: show one selectable placeholder instead
-        if (!placeholder) devices.push(deviceInfo({ deviceId: REAL_ID, groupId: REAL_ID, kind: "videoinput", label: REAL_LABEL }));
-        placeholder = true;
+      if (d.kind === "videoinput" && !d.label) {
+        // real webcam hidden until permission is granted (empty label, sometimes empty id too):
+        // expose it with a readable name so it can be selected, which triggers the permission prompt
+        if (!d.deviceId && unnamed) continue;
+        unnamed++;
+        const id = d.deviceId || REAL_ID;
+        devices.push(deviceInfo({ deviceId: id, groupId: d.groupId || id, kind: "videoinput", label: unnamed > 1 ? `${REAL_LABEL} ${unnamed}` : REAL_LABEL }));
       } else devices.push(d);
     }
     devices.push(deviceInfo({ deviceId: DEVICE_ID, groupId: DEVICE_ID, kind: "videoinput", label: LABEL }));
