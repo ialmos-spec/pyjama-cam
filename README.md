@@ -7,7 +7,7 @@
 PyjamaCam adds a virtual camera to Google Meet. Select it instead of your webcam:<br />
 your pixel-art avatar appears in a background of your choice, and its mouth moves as you speak.
 
-<img src="docs/demo.gif" alt="A pixel-art avatar speaking in a living room" width="640" />
+<img src="docs/demo.gif" alt="A pixel-art avatar speaking in a three-person video call" width="720" />
 
 ### [⬇️ Download PyjamaCam](https://github.com/ialmos-spec/pyjama-cam/releases/latest/download/PyjamaCam.zip)
 
