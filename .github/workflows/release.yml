@@ -1,0 +1,16 @@
+# On every pushed vX.Y.Z tag, publish a GitHub release with a ready-to-install PyjamaCam.zip.
+name: Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sh scripts/build-zip.sh
+      - run: gh release create "$GITHUB_REF_NAME" dist/PyjamaCam.zip --title "PyjamaCam $GITHUB_REF_NAME" --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

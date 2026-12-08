@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PyjamaCam</title>
+  <link rel="icon" href="assets/icon-128.png" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="top">
+    <img src="assets/icon-128.png" alt="" class="logo" />
+    <div>
+      <h1>PyjamaCam</h1>
+      <p class="sub" data-i18n="tagline"></p>
+    </div>
+  </header>
+
+  <main>
+    <section class="preview">
+      <div class="stage">
+        <canvas id="out" width="1920" height="1080"></canvas>
+        <span class="badge" data-i18n="previewBadge"></span>
+      </div>
+      <p class="note center" id="previewNote" data-i18n="previewHint"></p>
+    </section>
+
+    <section class="wizard">
+      <ol class="stepper" id="stepper">
+        <li><button data-step="1"><span>1</span><b data-i18n="stepAvatar"></b></button></li>
+        <li><button data-step="2"><span>2</span><b data-i18n="stepScene"></b></button></li>
+        <li><button data-step="3"><span>3</span><b data-i18n="stepMic"></b></button></li>
+        <li><button data-step="4"><span>4</span><b data-i18n="stepMeet"></b></button></li>
+      </ol>
+
+      <!-- 1. Avatar -->
+      <div class="step" data-step="1">
+        <h2 data-i18n="avatarTitle"></h2>
+        <p class="lead" data-i18n="avatarLead"></p>
+
+        <div class="card">
+          <h3 data-i18n="chatgptTitle"></h3>
+          <ol class="mini-steps">
+            <li><button id="copyPrompt" class="primary small" data-i18n="copyPrompt"></button></li>
+            <li data-i18n-html="chatgptStep2"></li>
+            <li data-i18n="chatgptStep3"></li>
+          </ol>
+          <details class="more">
+            <summary data-i18n="showPrompt"></summary>
+            <textarea id="promptText" readonly rows="9"></textarea>
+          </details>
+        </div>
+
+        <label id="dropzone" class="dropzone">
+          <input id="fileInput" type="file" accept="image/*" hidden />
+          <img id="thumb" src="assets/example-avatar.png" alt="" />
+          <span><strong data-i18n="dropTitle"></strong><br /><span data-i18n="dropSub"></span></span>
+        </label>
+        <p id="avatarStatus" class="note"></p>
+
+        <details class="more">
+          <summary data-i18n="bgTrouble"></summary>
+          <label class="check"><input id="cutout" type="checkbox" /> <span data-i18n="cutout"></span></label>
+          <label class="ctrl" id="toleranceRow">
+            <span><span data-i18n="tolerance"></span> <output id="toleranceVal"></output></span>
+            <input id="tolerance" type="range" min="5" max="120" step="1" />
+          </label>
+          <button id="exampleBtn" class="link" data-i18n="backToExample"></button>
+        </details>
+      </div>
+
+      <!-- 2. Background -->
+      <div class="step" data-step="2" hidden>
+        <h2 data-i18n="sceneTitle"></h2>
+        <p class="lead" data-i18n="sceneLead"></p>
+        <div class="scenes" id="scenes"></div>
+        <label class="ctrl" id="neonRow">
+          <span data-i18n="neonText"></span>
+          <input id="neonText" type="text" maxlength="40" placeholder="HELLO" />
+        </label>
+        <label class="ctrl" id="bgFileRow">
+          <span data-i18n="bgImage"></span>
+          <input id="bgFile" type="file" accept="image/*" />
+        </label>
+        <label class="ctrl" id="colorRow">
+          <span data-i18n="color"></span>
+          <input id="bgColor" type="color" />
+        </label>
+        <label class="ctrl">
+          <span><span data-i18n="avatarSize"></span> <output id="zoomVal"></output></span>
+          <input id="zoom" type="range" min="0.6" max="1.6" step="0.02" />
+        </label>
+        <label class="ctrl">
+          <span data-i18n="height"></span>
+          <input id="offsetY" type="range" min="-0.3" max="0.3" step="0.01" />
+        </label>
+      </div>
+
+      <!-- 3. Microphone -->
+      <div class="step" data-step="3" hidden>
+        <h2 data-i18n="micTitle"></h2>
+        <p class="lead" data-i18n="micLead"></p>
+        <button id="micBtn" class="primary big" data-i18n="micOn"></button>
+        <div id="micOn" hidden>
+          <p class="ok-line" data-i18n="micTalk"></p>
+          <div class="meter"><div id="meterFill"></div></div>
+          <p class="note" id="shapeText"></p>
+          <label class="ctrl">
+            <span><span data-i18n="sensitivity"></span> <output id="gainVal"></output></span>
+            <input id="gain" type="range" min="2" max="16" step="0.5" />
+          </label>
+          <p class="note" data-i18n="sensitivityHelp"></p>
+        </div>
+      </div>
+
+      <!-- 4. Google Meet -->
+      <div class="step" data-step="4" hidden>
+        <h2 data-i18n="meetTitle"></h2>
+        <div id="noExtension" class="card warn" hidden>
+          <h3 data-i18n="noExtTitle"></h3>
+          <p data-i18n="noExtBody"></p>
+        </div>
+        <ol class="big-steps">
+          <li><span data-i18n-html="meetStep1"></span>
+            <a class="btn" href="https://meet.google.com" target="_blank" rel="noopener" data-i18n="openMeet"></a></li>
+          <li data-i18n-html="meetStep2"></li>
+          <li data-i18n-html="meetStep3"></li>
+        </ol>
+        <div class="card">
+          <label class="check"><input id="mirror" type="checkbox" /> <strong data-i18n="mirror"></strong></label>
+          <p class="note" data-i18n="mirrorHelp"></p>
+        </div>
+        <div class="card">
+          <h3 data-i18n="tipsTitle"></h3>
+          <ul class="tips">
+            <li data-i18n="tip1"></li>
+            <li data-i18n="tip2"></li>
+            <li data-i18n="tip3"></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="nav">
+        <button id="prevBtn" class="ghost" data-i18n="back"></button>
+        <button id="nextBtn" class="primary" data-i18n="next"></button>
+      </div>
+    </section>
+  </main>
+
+  <div id="dropHint" class="drop-hint" data-i18n="dropHint"></div>
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/scenes/common.js"></script>
+  <script src="js/scenes/cozy.js"></script>
+  <script src="js/scenes/loft.js"></script>
+  <script src="js/scenes/office.js"></script>
+  <script src="js/avatar.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
