@@ -242,13 +242,17 @@
   // Optional personal preset: if a personal/ folder sits next to the app (git-ignored),
   // its avatar.png and settings.json are imported on first launch.
   async function importPerso() {
-    if (settings.persoImported) return;
     try {
-      const res = await fetch("personal/avatar.png");
-      if (!res.ok) return;
-      await Store.saveFile("avatar", await res.blob());
-      const extra = await fetch("personal/settings.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
-      Object.assign(settings, extra, { hasAvatar: true, persoImported: true, mouth: null, style: null });
+      const extraText = await fetch("personal/settings.json").then((r) => (r.ok ? r.text() : "{}")).catch(() => "{}");
+      if (!settings.persoImported) {
+        const res = await fetch("personal/avatar.png");
+        if (!res.ok) return;
+        await Store.saveFile("avatar", await res.blob());
+        Object.assign(settings, { hasAvatar: true, persoImported: true, mouth: null, style: null });
+      }
+      // settings.json is (re)applied whenever its content changes
+      if (settings.persoSettings === extraText) return;
+      Object.assign(settings, JSON.parse(extraText), { persoSettings: extraText });
       await Store.saveSettings(settings);
     } catch {
       // no personal folder: regular setup

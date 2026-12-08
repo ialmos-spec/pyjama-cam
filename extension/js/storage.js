@@ -19,6 +19,7 @@
     motion: 1,
     mirror: false,    // flipped output (to see yourself the right way round in Meet)
     hasAvatar: false, // the user dropped their own image
+    eyes: null,       // optional eye boxes [{ x, y, w, h }] for blinking (personal/settings.json)
   };
 
   // Firefox exposes "browser", Chrome "chrome" (inside the Meet page, neither: local fallback)

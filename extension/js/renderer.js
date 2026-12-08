@@ -16,6 +16,7 @@
     const smoothDraw = AvatarKit.makeSmoothMouth();
     const smooth = { w: 1, h: 0 };
     let talk = 0;
+    let nextBlink = 2500, blinkUntil = 0;
 
     const sceneCache = makeCanvas(W, H);
     const fx = makeCanvas(SceneKit.W, SceneKit.H);
@@ -141,6 +142,22 @@
         smooth.w += (wf - smooth.w) * 0.35;
         smooth.h += (target - smooth.h) * 0.4;
         smoothDraw(g, tinted, s.mouth, smooth.h, smooth.w, colors);
+      }
+
+      // optional blinking: s.eyes lists the eye boxes (set through personal/settings.json)
+      if (s.eyes && s.eyes.length) {
+        if (t * 1000 > nextBlink) {
+          blinkUntil = t * 1000 + 130;
+          nextBlink = t * 1000 + 2500 + Math.random() * 4000;
+        }
+        if (t * 1000 < blinkUntil) {
+          for (const e of s.eyes) {
+            g.fillStyle = colors.skin; // eyelid
+            g.fillRect(e.x, e.y, e.w, e.h);
+            g.fillStyle = colors.d; // lash line
+            g.fillRect(e.x, e.y + e.h / 2, e.w, e.h / 2);
+          }
+        }
       }
 
       // breathing, sway, and a slight nod while talking
