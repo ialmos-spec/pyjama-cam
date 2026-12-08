@@ -136,6 +136,8 @@ Pas pour le moment. PyjamaCam prend actuellement en charge Google Meet dans le n
 PyjamaCam fonctionne entièrement dans votre navigateur. Votre image et vos réglages sont stockés localement.
 Le micro sert uniquement à mesurer le volume et le timbre de votre voix pour animer la bouche : rien n'est
 enregistré, envoyé ni partagé, et l'extension ne contacte aucun serveur.
+Installez PyjamaCam uniquement depuis la page [Releases](https://github.com/ialmos-spec/pyjama-cam/releases) de ce dépôt.
+Voir [SECURITY.md](SECURITY.md) pour les détails et le signalement de failles.
 
 ## Contribuer
 

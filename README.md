@@ -136,6 +136,8 @@ Not at the moment. PyjamaCam currently supports Google Meet in the browser.
 PyjamaCam runs entirely in your browser. Your image and settings are stored locally on your computer.
 The microphone is only used to measure the volume and timbre of your voice in order to animate the mouth:
 nothing is recorded, uploaded or shared, and the extension does not contact any server.
+Only install PyjamaCam from this repository's [Releases](https://github.com/ialmos-spec/pyjama-cam/releases) page.
+See [SECURITY.md](SECURITY.md) for details and how to report a vulnerability.
 
 ## Contributing
 

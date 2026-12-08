@@ -23,7 +23,7 @@
   }
 
   window.addEventListener("message", (e) => {
-    if (e.data && e.data.__pyjamacam === "hello") send();
+    if (e.source === window && e.data && e.data.__pyjamacam === "hello") send();
   });
   api.storage.onChanged.addListener((changes, area) => { if (area === "local") send(); });
   send();

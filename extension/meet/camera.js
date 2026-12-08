@@ -75,7 +75,7 @@
   function loop() {
     const now = performance.now();
     const s = engine.settings;
-    const voice = Voice.running ? Voice.update(now, s.gate, s.gain) : { level: 0, active: 0, open: 0, shape: "closed" };
+    const voice = Voice.running && !meetMicOff() ? Voice.update(now, s.gate, s.gain) : { level: 0, active: 0, open: 0, shape: "closed" };
     engine.renderer.render(now, voice);
     loopTimer = setTimeout(loop, 1000 / FPS);
   }
@@ -112,6 +112,32 @@
     return track;
   }
 
+  // ---------------------------------------------------------------- follow Meet's mute button
+  // PyjamaCam listens to its own copy of the microphone, so without this the avatar would keep
+  // talking while you are muted in Meet. Meet mutes by disabling or stopping the microphone
+  // tracks it got from getUserMedia: track those (and their clones) and keep the mouth closed
+  // when none of them is live and enabled. Until Meet has opened a microphone, nothing changes.
+  const meetMics = new Set();
+  let sawMeetMic = false;
+  function watchMeetAudio(stream) {
+    for (const t of stream.getAudioTracks()) { meetMics.add(t); sawMeetMic = true; }
+    return stream;
+  }
+  const origClone = MediaStreamTrack.prototype.clone;
+  MediaStreamTrack.prototype.clone = function () {
+    const copy = origClone.call(this);
+    if (meetMics.has(this)) meetMics.add(copy);
+    return copy;
+  };
+  function meetMicOff() {
+    if (!sawMeetMic) return false;
+    for (const t of meetMics) {
+      if (t.readyState === "ended") meetMics.delete(t);
+      else if (t.enabled) return false;
+    }
+    return true;
+  }
+
   // ---------------------------------------------------------------- interception
   function requestedIds(video) {
     if (!video || typeof video !== "object" || !video.deviceId) return [];
@@ -143,11 +169,11 @@
     const ids = constraints ? requestedIds(constraints.video) : [];
     if (ids.includes(REAL_ID)) {
       // placeholder for the real webcam: let the browser pick it (and ask for permission)
-      return origGetUserMedia({ ...constraints, video: withoutDeviceId(constraints.video) });
+      return watchMeetAudio(await origGetUserMedia({ ...constraints, video: withoutDeviceId(constraints.video) }));
     }
-    if (!ids.includes(DEVICE_ID)) return origGetUserMedia(constraints);
+    if (!ids.includes(DEVICE_ID)) return watchMeetAudio(await origGetUserMedia(constraints));
     const tracks = [await avatarTrack()];
-    if (constraints.audio) tracks.unshift(...(await origGetUserMedia({ audio: constraints.audio })).getAudioTracks());
+    if (constraints.audio) tracks.unshift(...watchMeetAudio(await origGetUserMedia({ audio: constraints.audio })).getAudioTracks());
     return new MediaStream(tracks);
   };
 
