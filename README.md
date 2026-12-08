@@ -83,6 +83,14 @@ Reload the Google Meet tab. Tabs opened before the installation do not see the n
 </details>
 
 <details>
+<summary><b>My real webcam is missing from Meet's camera list</b></summary>
+
+Browsers (Firefox in particular) hide the webcam's name until the site has been allowed to use the camera.
+Select **“Computer webcam”** in Meet's camera list: your browser asks for permission once, then your webcam
+appears normally.
+</details>
+
+<details>
 <summary><b>The mouth moves too much, or not enough</b></summary>
 
 Open PyjamaCam, go to step 3 (Microphone) and adjust the sensitivity.

@@ -84,6 +84,14 @@ Rechargez l'onglet Google Meet. Les onglets ouverts avant l'installation ne voie
 </details>
 
 <details>
+<summary><b>Ma vraie webcam n'apparaît plus dans la liste des caméras de Meet</b></summary>
+
+Les navigateurs (Firefox en particulier) masquent le nom de la webcam tant que le site n'a pas été autorisé à
+utiliser la caméra. Sélectionnez **« Webcam de l'ordinateur »** dans la liste des caméras de Meet : le navigateur
+demande l'autorisation une fois, puis votre webcam apparaît normalement.
+</details>
+
+<details>
 <summary><b>La bouche bouge trop, ou pas assez</b></summary>
 
 Ouvrez PyjamaCam, étape 3 (Micro), et ajustez la sensibilité.

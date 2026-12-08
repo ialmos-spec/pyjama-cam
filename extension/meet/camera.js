@@ -9,6 +9,12 @@
 
   const DEVICE_ID = "pyjamacam-virtual-camera";
   const LABEL = "PyjamaCam";
+  // Until the site has been granted camera access, browsers (Firefox especially) list the real
+  // webcam with an empty id and label, so Meet hides it. Since Meet only ever opens PyjamaCam,
+  // that access is never granted. This placeholder lets the user pick the real webcam anyway:
+  // selecting it triggers the browser's permission prompt, after which the real device shows up.
+  const REAL_ID = "pyjamacam-system-webcam";
+  const REAL_LABEL = (navigator.language || "").toLowerCase().startsWith("fr") ? "Webcam de l'ordinateur" : "Computer webcam";
   const FPS = 30;
   const origGetUserMedia = md.getUserMedia.bind(md);
   const origEnumerate = md.enumerateDevices.bind(md);
@@ -120,19 +126,42 @@
     return out;
   }
 
+  function withoutDeviceId(video) {
+    if (!video || typeof video !== "object") return true;
+    const { deviceId, ...rest } = video;
+    return Object.keys(rest).length ? rest : true;
+  }
+
+  function deviceInfo(info) {
+    const d = Object.create(MediaDeviceInfo.prototype);
+    for (const [k, v] of Object.entries(info)) Object.defineProperty(d, k, { value: v, enumerable: true });
+    Object.defineProperty(d, "toJSON", { value: () => info });
+    return d;
+  }
+
   md.getUserMedia = async function (constraints) {
-    if (!constraints || !requestedIds(constraints.video).includes(DEVICE_ID)) return origGetUserMedia(constraints);
+    const ids = constraints ? requestedIds(constraints.video) : [];
+    if (ids.includes(REAL_ID)) {
+      // placeholder for the real webcam: let the browser pick it (and ask for permission)
+      return origGetUserMedia({ ...constraints, video: withoutDeviceId(constraints.video) });
+    }
+    if (!ids.includes(DEVICE_ID)) return origGetUserMedia(constraints);
     const tracks = [await avatarTrack()];
     if (constraints.audio) tracks.unshift(...(await origGetUserMedia({ audio: constraints.audio })).getAudioTracks());
     return new MediaStream(tracks);
   };
 
   md.enumerateDevices = async function () {
-    const devices = await origEnumerate();
-    const fake = Object.create(MediaDeviceInfo.prototype);
-    const info = { deviceId: DEVICE_ID, groupId: DEVICE_ID, kind: "videoinput", label: LABEL };
-    for (const [k, v] of Object.entries(info)) Object.defineProperty(fake, k, { value: v, enumerable: true });
-    Object.defineProperty(fake, "toJSON", { value: () => info });
-    return [...devices, fake];
+    const devices = [];
+    let placeholder = false;
+    for (const d of await origEnumerate()) {
+      if (d.kind === "videoinput" && !d.deviceId) {
+        // real webcam hidden until permission is granted: show one selectable placeholder instead
+        if (!placeholder) devices.push(deviceInfo({ deviceId: REAL_ID, groupId: REAL_ID, kind: "videoinput", label: REAL_LABEL }));
+        placeholder = true;
+      } else devices.push(d);
+    }
+    devices.push(deviceInfo({ deviceId: DEVICE_ID, groupId: DEVICE_ID, kind: "videoinput", label: LABEL }));
+    return devices;
   };
 })();
