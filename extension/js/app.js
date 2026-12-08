@@ -225,6 +225,25 @@
       goTo(step + 1);
     });
     $("noExtension").hidden = Store.isExtension;
+    if (!Store.isExtension) bindInstallGuide();
+  }
+
+  // Shown when the page runs outside the extension: pick a browser, get its install steps.
+  function bindInstallGuide() {
+    const box = $("noExtension");
+    const choose = (browser) => {
+      for (const b of box.querySelectorAll("[data-browser]")) b.setAttribute("aria-checked", String(b.dataset.browser === browser));
+      for (const ol of box.querySelectorAll(".install-steps")) ol.hidden = ol.dataset.for !== browser;
+    };
+    for (const b of box.querySelectorAll("[data-browser]")) b.addEventListener("click", () => choose(b.dataset.browser));
+    for (const b of box.querySelectorAll("[data-copy]")) {
+      b.addEventListener("click", async () => {
+        await navigator.clipboard.writeText(b.dataset.copy);
+        b.textContent = t("copied");
+        setTimeout(() => (b.textContent = t("copy")), 1600);
+      });
+    }
+    choose(/firefox\//i.test(navigator.userAgent) ? "firefox" : "chrome");
   }
 
   // ---------------------------------------------------------------- rendering

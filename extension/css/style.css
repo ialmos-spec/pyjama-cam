@@ -174,3 +174,19 @@ body.dragging .drop-hint { display: grid; }
 }
 .stepper b { font-weight: inherit; }
 .version { font-size: 12px; font-weight: 500; color: var(--muted); margin-left: 6px; }
+
+/* install guide (page opened outside the extension) */
+.install { display: grid; gap: 12px; }
+.install h3, .install .note { margin: 0; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.seg button { background: transparent; color: var(--text); border-color: var(--line); font-weight: 600; font-size: 14px; }
+.seg button small { display: block; font-weight: 500; font-size: 12px; color: var(--muted); }
+.seg button:hover { border-color: #444851; }
+.seg button[aria-checked="true"] { border-color: var(--accent); background: rgba(233, 168, 114, 0.12); color: var(--accent); }
+.install-steps { margin: 4px 0 0; padding-left: 22px; display: grid; gap: 12px; font-size: 14px; animation: reveal 0.25s ease-out; }
+.install-steps li::marker { color: var(--accent); font-weight: 700; }
+.addr { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+.addr code { flex: 1 1 auto; white-space: nowrap; padding: 8px 12px; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); font-size: 13px; }
+.addr button { width: auto; flex: none; }
+@keyframes reveal { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .install-steps { animation: none; } }

@@ -116,9 +116,30 @@
       <!-- 4. Google Meet -->
       <div class="step" data-step="4" hidden>
         <h2 data-i18n="meetTitle"></h2>
-        <div id="noExtension" class="card warn" hidden>
+        <div id="noExtension" class="card warn install" hidden>
           <h3 data-i18n="noExtTitle"></h3>
-          <p data-i18n="noExtBody"></p>
+          <p class="note" id="browserAsk" data-i18n="browserAsk"></p>
+          <div class="seg" role="radiogroup" aria-labelledby="browserAsk">
+            <button type="button" role="radio" aria-checked="false" data-browser="chrome">Chrome<small>Edge, Brave, Arc</small></button>
+            <button type="button" role="radio" aria-checked="false" data-browser="firefox">Firefox<small>&nbsp;</small></button>
+          </div>
+          <ol class="install-steps" data-for="chrome" hidden>
+            <li><span data-i18n-html="chrome1"></span>
+              <a class="btn" href="https://github.com/ialmos-spec/pyjama-cam/releases/latest/download/PyjamaCam.zip" data-i18n="downloadZip"></a></li>
+            <li><span data-i18n-html="openAddress"></span>
+              <span class="addr"><code>chrome://extensions</code><button type="button" class="ghost small" data-copy="chrome://extensions" data-i18n="copy"></button></span></li>
+            <li data-i18n-html="chrome3"></li>
+            <li data-i18n-html="chrome4"></li>
+            <li data-i18n-html="chrome5"></li>
+          </ol>
+          <ol class="install-steps" data-for="firefox" hidden>
+            <li><span data-i18n-html="firefox1"></span>
+              <a class="btn" href="https://github.com/ialmos-spec/pyjama-cam/releases/latest/download/PyjamaCam.zip" data-i18n="downloadZip"></a></li>
+            <li><span data-i18n-html="openAddress"></span>
+              <span class="addr"><code>about:debugging#/runtime/this-firefox</code><button type="button" class="ghost small" data-copy="about:debugging#/runtime/this-firefox" data-i18n="copy"></button></span></li>
+            <li data-i18n-html="firefox3"></li>
+            <li data-i18n-html="firefox4"></li>
+          </ol>
         </div>
         <ol class="big-steps">
           <li><span data-i18n-html="meetStep1"></span>
