@@ -173,3 +173,4 @@ body.dragging .drop-hint { display: grid; }
   .preview { position: relative; top: 0; }
 }
 .stepper b { font-weight: inherit; }
+.version { font-size: 12px; font-weight: 500; color: var(--muted); margin-left: 6px; }

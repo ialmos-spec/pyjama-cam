@@ -286,6 +286,8 @@
 
   async function init() {
     I18N.apply();
+    const webext = globalThis.browser || globalThis.chrome;
+    if (webext && webext.runtime && webext.runtime.getManifest) $("version").textContent = `v${webext.runtime.getManifest().version}`;
     if (await selfUpdate()) return;
     settings = await Store.loadSettings();
     await importPerso();
